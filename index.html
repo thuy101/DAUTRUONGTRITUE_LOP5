@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Trí Tuệ</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="questions_lsdlCKI.js"></script>
+    <script src="questions_LSDLCK2.js"></script>
+    <script src="questions_khCKI.js"></script>
+    <script src="questions_KHCK2.js"></script>
+    <script src="questions_cnCKI.js"></script>
+    <script src="questions_cnCK2.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <section id="screen-login" class="screen active">
+            <div class="box-login-giant">
+                <h1 style="color:var(--primary); font-size:3rem;">ĐẤU TRƯỜNG TRÍ TUỆ</h1>
+                <input type="text" id="input-name" class="input-huge" placeholder="HỌ TÊN HỌC SINH...">
+                <input type="text" id="input-class" class="input-huge" placeholder="LỚP (VD: 5/1)...">
+                <button id="btn-login" class="btn-primary-giant">BẮT ĐẦU</button>
+            </div>
+        </section>
+
+        <section id="screen-menu" class="screen">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <button onclick="location.reload()" class="btn-back-giant">← ĐĂNG NHẬP LẠI</button>
+                <button onclick="openReport()" style="background:var(--gold); padding:10px 20px; border-radius:15px; border:none; font-weight:900; cursor:pointer;">🏆 BẢNG VÀNG</button>
+            </div>
+            <h2 style="text-align:center;">CHỌN MÔN HỌC</h2>
+            <div class="grid-subjects">
+                <button class="card" style="background:var(--lsdl);" onclick="selectSub('LS_DL')">🌏 LỊCH SỬ & ĐỊA LÍ</button>
+                <button class="card" style="background:var(--kh);" onclick="selectSub('KH')">🧪 KHOA HỌC</button>
+                <button class="card" style="background:var(--cn);" onclick="selectSub('CN')">⚙️ CÔNG NGHỆ</button>
+            </div>
+        </section>
+
+        <section id="screen-periods" class="screen">
+            <button onclick="showScreen('screen-menu')" class="btn-back-giant">← QUAY LẠI</button>
+            <h2 style="text-align:center;">CHỌN KỲ ÔN TẬP</h2>
+            <div style="display:flex; justify-content:center; gap:30px;">
+                <button class="card" style="background:#E91E63; width:250px;" onclick="selectPeriod('CKI')">HỌC KỲ I</button>
+                <button class="card" style="background:#9C27B0; width:250px;" onclick="selectPeriod('CK2')">HỌC KỲ II</button>
+            </div>
+        </section>
+
+        <section id="screen-exams" class="screen">
+            <button onclick="showScreen('screen-periods')" class="btn-back-giant">← QUAY LẠI</button>
+            <div id="grid-exams" class="grid-subjects"></div>
+        </section>
+
+        <section id="screen-quiz" class="screen">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:12px; border-radius:20px; border:4px solid var(--secondary); margin-bottom:15px;">
+                <button onclick="handleBackToMenu()" class="btn-back-giant" style="margin-bottom:0; background:#f44336;">↩ QUAY LẠI</button>
+                <div style="text-align:right;">
+                    <div id="quiz-header-title" style="font-weight:900; color:var(--dark); font-size:1.1rem;">Môn học</div>
+                    <div style="color:red; font-weight:900;">⏱️ <span id="timer">40:00</span></div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:320px 1fr; gap:20px;">
+                <div class="sidebar-container">
+                    <div id="number-grid" class="number-grid"></div>
+                    <button id="btn-submit" onclick="submitExam()" style="background:var(--success); color:white; width:100%; padding:15px; border-radius:15px; border:none; font-weight:900; font-size:1.4rem; cursor:pointer; margin-bottom:10px;">NỘP BÀI</button>
+
+                    <div id="result-stat" class="hidden">
+                        <div style="background:#fffde7; padding:15px; border-radius:15px; border:2px solid var(--gold); margin-top:5px;">
+                            <div id="stat-score" style="font-size:1.8rem; font-weight:900; color:red;">0/10</div>
+                            <div id="stat-badge" style="font-weight:900; margin:5px 0;">ĐẠT</div>
+                        </div>
+                        <button onclick="showScreen('screen-menu')" style="margin-top:10px; width:100%; padding:10px; border-radius:10px; background:var(--secondary); color:white; border:none; cursor:pointer; font-weight:800;">CHỌN MÔN KHÁC</button>
+                    </div>
+
+                    <div class="info-panel-mini">
+                        <div>👤 HS: <b id="info-name">...</b></div>
+                        <div>🏫 Lớp: <b id="info-class">...</b></div>
+                        <div>📅 Kỳ: <b id="info-period">...</b></div>
+                        <hr>
+                        <div style="color:#2c3e50;">Giáo viên: <b>MAI THỊ THÚY</b></div>
+                        <div style="color:#2c3e50;">Đơn vị: <b>Trường Tiểu học Tân Đồng</b></div>
+                    </div>
+                </div>
+
+                <div style="background:white; padding:30px; border-radius:35px; border:5px solid var(--secondary); min-height:500px;">
+                    <div id="q-text" style="font-size:1.8rem; font-weight:800; color:#c62828; margin-bottom:15px;"></div>
+                    <div id="q-subtext"></div>
+                    <div id="options-list"></div>
+                    <div class="nav-controls">
+                        <button onclick="changeQ(-1)" class="btn-nav-step btn-prev">◀ CÂU TRƯỚC</button>
+                        <button onclick="changeQ(1)" class="btn-nav-step btn-next">CÂU TIẾP ▶</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="modal-report" class="modal">
+            <div class="modal-content">
+                <h2 style="color:var(--gold); text-align:center; margin-top:0;">🏆 BẢNG VÀNG THÀNH TÍCH</h2>
+                <div style="max-height:350px; overflow-y:auto; border:1px solid #ddd;">
+                    <table>
+                        <thead>
+                            <tr><th>Học sinh</th><th>Lớp</th><th>Môn</th><th>Điểm</th></tr>
+                        </thead>
+                        <tbody id="report-body"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+                    <input type="password" id="admin-key" placeholder="Mật khẩu Admin..." style="padding:10px; border-radius:10px; border:1px solid #ccc;">
+                    <button onclick="handleDelete()" style="background:red; color:white; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:800;">XÓA</button>
+                </div>
+                <button onclick="document.getElementById('modal-report').style.display='none'" style="width:100%; margin-top:15px; padding:12px; border:none; background:#eee; font-weight:800; border-radius:10px; cursor:pointer;">ĐÓNG BẢNG VÀNG</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
